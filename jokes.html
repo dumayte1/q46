@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Unwound — Музичні жарти</title>
+    <link rel="stylesheet" href="style.css?v=1.1">
+    <style>
+        .joke-box {
+            background-color: #f4f4f9;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 18px;
+            font-style: italic;
+            min-height: 60px;
+            border-radius: 4px;
+        }
+        .ajax-btn {
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #2c3e50;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .ajax-btn:hover {
+            background-color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="schedule.html">Розклад концертів</a></li>
+                <li><a href="about.html">Про гурт</a></li>
+                <li><a href="animation.html">Інтерактив (JS)</a></li>
+                <li><a href="game.html">Міні-гра</a></li>
+                <li><a href="survey.php">Опитування</a></li>
+                <li><a href="jokes.html">Жарти</a></li>
+            </ul>
+        </nav>
+
+        <h1>Випадковий музичний жарт</h1>
+        <p>Натисніть кнопку нижче, щоб завантажити випадковий жарт із файлу <code>jokes.txt</code> без перезавантаження сторінки:</p>
+
+        <div class="joke-box" id="joke-display">
+            Натисніть кнопку, щоб отримати жарт...
+        </div>
+
+        <button class="ajax-btn" onclick="loadRandomJoke()">Отримати випадковий жарт</button>
+
+        <footer>
+            <p>&copy; 2026 Unwound Tour. Всі права захищені.</p>
+        </footer>
+    </div>
+
+    <script>
+        function loadRandomJoke() {
+            // Створюємо об'єкт XMLHttpRequest
+            var xhttp = new XMLHttpRequest();
+
+            // Налаштовуємо обробник зміни стану запиту
+            xhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    // Розбиваємо отриманий текст на масив рядків
+                    var lines = this.responseText.split("\n").filter(function(line) {
+                        return line.trim() !== "";
+                    });
+
+                    // Обираємо випадковий рядок
+                    var randomIndex = Math.floor(Math.random() * lines.length);
+                    document.getElementById("joke-display").innerHTML = lines[randomIndex];
+                }
+            };
+
+            // Відкриваємо GET-запит до файлу jokes.txt (параметр ?t= запобігає кешуванню)
+            xhttp.open("GET", "jokes.txt?t=" + new Date().getTime(), true);
+            xhttp.send();
+        }
+    </script>
+</body>
+</html>

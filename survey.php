@@ -13,13 +13,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $currentDateTime = date("Y-m-d H:i:s");
     $fileTimestamp = date("Y-m-d_H-i-s");
 
-    // Створюємо папку survey, якщо її немає
     $folder = "survey";
     if (!is_dir($folder)) {
         mkdir($folder, 0777, true);
     }
 
-    // Ім'я файлу містить дату та час надсилання
     $filename = $folder . "/survey_" . $fileTimestamp . "_" . rand(10, 99) . ".txt";
 
     $content = "Дата та час заповнення: " . $currentDateTime . "\n";
@@ -30,9 +28,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $content .= "3. Яку пісню хочете почути наживо: " . $q3 . "\n";
 
     if (file_put_contents($filename, $content)) {
-        $message = "Дякуємо, <strong>$name</strong>! Вашу відповідь збережено.<br>Час та дата заповнення форми: <strong>$currentDateTime</strong>";
+        $message = "Дякуємо, <strong>$name</strong>! Вашу відповідь збережено через AJAX.<br>Час та дата заповнення форми: <strong>$currentDateTime</strong>";
     } else {
         $message = "Помилка при збереженні файлу на сервері.";
+    }
+
+    // Якщо запит прийшов через AJAX — повертаємо лише відповідь і зупиняємо скрипт
+    if (isset($_POST['ajax']) && $_POST['ajax'] == '1') {
+        echo $message;
+        exit;
     }
 }
 ?>
@@ -41,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <title>Unwound — Опитування фанатів</title>
+    <title>Unwound — Опитування фанатів (AJAX)</title>
     <link rel="stylesheet" href="style.css?v=1.1">
     <style>
         .survey-form {
@@ -85,6 +89,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             border: 1px solid #c3e6cb;
             border-radius: 5px;
             margin-top: 20px;
+            display: none;
         }
     </style>
 </head>
@@ -97,20 +102,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <li><a href="about.html">Про гурт</a></li>
                 <li><a href="animation.html">Інтерактив (JS)</a></li>
                 <li><a href="game.html">Міні-гра</a></li>
-                <li><a href="survey.php">Опитування (PHP)</a></li>
+                <li><a href="survey.php">Опитування</a></li>
+                <li><a href="jokes.html">Жарти</a></li>
             </ul>
         </nav>
 
         <h1>Опитування слухачів гурту Unwound</h1>
-        <p>Заповніть анкету, щоб допомогти сформувати сет-лист майбутнього туру!</p>
+        <p>Заповніть анкету — дані відправляться на сервер без перезавантаження сторінки (AJAX):</p>
 
-        <?php if (!empty($message)): ?>
-            <div class="success-box">
-                <?php echo $message; ?>
-            </div>
-        <?php endif; ?>
+        <!-- Блок для виводу відповіді від сервера -->
+        <div class="success-box" id="ajax-response"></div>
 
-        <form class="survey-form" method="POST" action="survey.php">
+        <form class="survey-form" id="surveyForm" onsubmit="sendSurveyAjax(event)">
             <div>
                 <label for="name">Ваше ім'я:</label>
                 <input type="text" id="name" name="name" required placeholder="Введіть ім'я">
@@ -153,5 +156,29 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <p>&copy; 2026 Unwound Tour. Всі права захищені.</p>
         </footer>
     </div>
+
+    <script>
+        function sendSurveyAjax(event) {
+            // Забороняємо стандартне перезавантаження сторінки при відправці форми
+            event.preventDefault();
+
+            var form = document.getElementById("surveyForm");
+            var formData = new FormData(form);
+            formData.append("ajax", "1");
+
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    var responseBox = document.getElementById("ajax-response");
+                    responseBox.innerHTML = this.responseText;
+                    responseBox.style.display = "block";
+                    form.reset(); // Очищуємо поля форми після успішної відправки
+                }
+            };
+
+            xhttp.open("POST", "survey.php", true);
+            xhttp.send(formData);
+        }
+    </script>
 </body>
 </html>
