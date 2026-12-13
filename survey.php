@@ -104,6 +104,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <li><a href="game.html">Міні-гра</a></li>
                 <li><a href="survey.php">Опитування</a></li>
                 <li><a href="jokes.html">Жарти</a></li>
+                <li><a href="api.php">REST API</a></li>
             </ul>
         </nav>
 
